@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f3ee">
+    <title>CEEW Household Energy</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#overview">CEEW <span>Household energy</span></a>
+      <div class="survey-count">
+        {{ "{:,}".format(data|length) }} survey households ·
+        {{ states|length }} states
+      </div>
+    </header>
+
+    <nav class="section-nav" aria-label="Dashboard sections">
+      <a href="#overview" {% if active_section == "overview" %}aria-current="location"{% endif %}>Estimate</a>
+      <a href="#comparisons" {% if active_section == "comparisons" %}aria-current="location"{% endif %}>Compare households</a>
+      <a href="#meter" {% if active_section == "meter" %}aria-current="location"{% endif %}>Meter calculator</a>
+      <a href="#analysis" {% if active_section == "analysis" %}aria-current="location"{% endif %}>How estimates work</a>
+    </nav>
+
+    <form method="post" action="{{ url_for('dashboard.index') }}">
+      <div class="dashboard-layout">
+        <aside class="profile-panel" aria-labelledby="profile-title">
+          <div class="panel-heading">
+            <p class="eyebrow">Your household</p>
+            <h2 id="profile-title">Household details</h2>
+            <p>Adjust the details to update your estimate.</p>
+          </div>
+
+          <details class="input-group" open>
+            <summary>Household and electricity</summary>
+            <div class="field">
+              <label for="state">State</label>
+              <select id="state" name="state">
+                {% for state in states %}
+                  <option value="{{ state }}" {% if profile.state == state %}selected{% endif %}>
+                    {{ state }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="household_size">Household members</label>
+                <input id="household_size" name="household_size" type="number"
+                       min="1" max="30" step="1" value="{{ profile.household_size }}" required>
+              </div>
+              <div class="field">
+                <label for="monthly_expenditure">Monthly expenditure (₹)</label>
+                <input id="monthly_expenditure" name="monthly_expenditure" type="number"
+                       min="0" max="500000" step="500"
+                       value="{{ profile.monthly_expenditure }}" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="grid_hours">Grid supply (hours/day)</label>
+              <input id="grid_hours" name="grid_hours" type="number"
+                     min="0" max="24" step="1" value="{{ profile.grid_hours }}" required>
+            </div>
+            <label class="check-row">
+              <input name="grid_connected" type="checkbox" {% if profile.grid_connected %}checked{% endif %}>
+              <span>Connected to the grid</span>
+            </label>
+            <label class="check-row">
+              <input name="has_meter" type="checkbox" {% if profile.has_meter %}checked{% endif %}>
+              <span>Has an electricity meter</span>
+            </label>
+          </details>
+
+          <details class="input-group">
+            <summary>Fans and cooling</summary>
+            <div class="field-grid">
+              <div class="field">
+                <label for="fan_count">Ceiling fans</label>
+                <input id="fan_count" name="fan_count" type="number" min="0" max="10"
+                       value="{{ profile.fan_count }}" required>
+              </div>
+              <div class="field">
+                <label for="fan_hours">Fan use (hours/day)</label>
+                <input id="fan_hours" name="fan_hours" type="number" min="0" max="24"
+                       value="{{ profile.fan_hours }}" required>
+              </div>
+              <div class="field">
+                <label for="cooler_count">Air coolers</label>
+                <input id="cooler_count" name="cooler_count" type="number" min="0" max="10"
+                       value="{{ profile.cooler_count }}" required>
+              </div>
+              <div class="field">
+                <label for="cooler_hours">Cooler use (hours/day)</label>
+                <input id="cooler_hours" name="cooler_hours" type="number" min="0" max="24"
+                       value="{{ profile.cooler_hours }}" required>
+              </div>
+            </div>
+            <p class="field-hint">Survey records operating hours for up to three fans.</p>
+          </details>
+
+          <details class="input-group">
+            <summary>Other appliances and home</summary>
+            <div class="field-grid">
+              <div class="field">
+                <label for="age">Respondent age</label>
+                <input id="age" name="age" type="number" min="18" max="100"
+                       value="{{ profile.age }}" required>
+              </div>
+              <div class="field">
+                <label for="bedrooms">Bedrooms</label>
+                <input id="bedrooms" name="bedrooms" type="number" min="0" max="20"
+                       value="{{ profile.bedrooms }}" required>
+              </div>
+              <div class="field">
+                <label for="fridge_count">Refrigerators (0 = none)</label>
+                <input id="fridge_count" name="fridge_count" type="number" min="0" max="10"
+                       value="{{ profile.fridge_count }}" required>
+              </div>
+              <div class="field">
+                <label for="tv_count">Televisions</label>
+                <input id="tv_count" name="tv_count" type="number" min="0" max="10"
+                       value="{{ profile.tv_count }}" required>
+              </div>
+              <div class="field">
+                <label for="television_hours">TV use (hours/day)</label>
+                <input id="television_hours" name="television_hours" type="number"
+                       min="0" max="24" value="{{ profile.television_hours }}" required>
+              </div>
+              <div class="field">
+                <label for="led_count">LED bulbs</label>
+                <input id="led_count" name="led_count" type="number" min="0" max="100"
+                       value="{{ profile.led_count }}" required>
+              </div>
+              <div class="field">
+                <label for="table_fan_count">Table fans</label>
+                <input id="table_fan_count" name="table_fan_count" type="number"
+                       min="0" max="20" value="{{ profile.table_fan_count }}" required>
+              </div>
+              <div class="field">
+                <label for="table_fan_hours">Table fan use (hours/day)</label>
+                <input id="table_fan_hours" name="table_fan_hours" type="number"
+                       min="0" max="24" value="{{ profile.table_fan_hours }}" required>
+              </div>
+              <div class="field">
+                <label for="water_pump_hours">Water pump use (hours/day)</label>
+                <input id="water_pump_hours" name="water_pump_hours" type="number"
+                       min="0" max="24" value="{{ profile.water_pump_hours }}" required>
+              </div>
+            </div>
+            <label class="check-row">
+              <input name="owns_house" type="checkbox" {% if profile.owns_house %}checked{% endif %}>
+              <span>Owns the home</span>
+            </label>
+            <label class="check-row">
+              <input name="has_ac" type="checkbox" {% if profile.has_ac %}checked{% endif %}>
+              <span>Has an air conditioner</span>
+            </label>
+            <label class="check-row">
+              <input name="has_washing_machine" type="checkbox"
+                     {% if profile.has_washing_machine %}checked{% endif %}>
+              <span>Has a washing machine</span>
+            </label>
+            <label class="check-row">
+              <input name="has_water_pump" type="checkbox"
+                     {% if profile.has_water_pump %}checked{% endif %}>
+              <span>Has a water pump</span>
+            </label>
+            <label class="check-row">
+              <input name="uses_png" type="checkbox" {% if profile.uses_png %}checked{% endif %}>
+              <span>Uses piped natural gas</span>
+            </label>
+            <label class="check-row">
+              <input name="uses_lpg" type="checkbox" {% if profile.uses_lpg %}checked{% endif %}>
+              <span>Uses LPG</span>
+            </label>
+          </details>
+
+          <button class="button button-primary update-button" type="submit"
+                  name="action" value="estimate" formaction="{{ url_for('dashboard.index') }}#overview">
+            Update estimate
+          </button>
+        </aside>
+
+        <main class="main-content">
+          <section class="intro" id="overview">
+            <p class="eyebrow">CEEW · Household electricity</p>
+            <h1>Estimate your monthly electricity bill</h1>
+            <p class="intro-copy">
+              Use household details and observed CEEW survey bills to get an indicative
+              estimate. It is not a utility bill.
+            </p>
+          </section>
+
+          {% if profile_errors %}
+            <div class="notice notice-error" role="alert">
+              <strong>Check the household details</strong>
+              <ul>
+                {% for error in profile_errors %}<li>{{ error }}</li>{% endfor %}
+              </ul>
+            </div>
+          {% elif estimate and estimate.blocked %}
+            <div class="notice notice-error" role="alert">
+              <strong>This household profile needs attention before we can estimate a bill.</strong>
+              <ul>
+                {% for issue in estimate.profile_flags %}<li>{{ issue }}</li>{% endfor %}
+              </ul>
+            </div>
+          {% elif estimate %}
+            <div class="summary-grid">
+              <article class="summary-card summary-card-bill">
+                <p class="card-label">Estimated monthly bill</p>
+                <p class="card-value">₹{{ "{:,.0f}".format(estimate.bill_estimate) }}</p>
+                <p class="card-note">
+                  Likely range: ₹{{ "{:,.0f}".format(estimate.lower_bill) }}
+                  – ₹{{ "{:,.0f}".format(estimate.upper_bill) }}
+                </p>
+                <div class="range-track" aria-label="Estimate position within likely range">
+                  <span class="range-marker" style="left: {{ '%.1f'|format(estimate.marker_pct) }}%;"></span>
+                </div>
+                <p class="card-note">For planning; your actual bill may differ.</p>
+              </article>
+              <article class="summary-card">
+                <p class="card-label">Estimated daily electricity use</p>
+                <p class="card-value">{{ "%.1f"|format(estimate.estimated_load) }} kWh/day</p>
+                <p class="card-note">Based on reported appliance hours.</p>
+                <p class="card-note">Nominal wattages, not meter readings.</p>
+              </article>
+              <article class="summary-card">
+                <p class="card-label">Similar survey households</p>
+                <p class="card-value card-value-text">{{ estimate.cluster_label }}</p>
+                <p class="peer-badge {% if estimate.peer_high %}peer-badge-high{% endif %}">
+                  {{ estimate.difference_label }}
+                </p>
+                <p class="card-note">
+                  {{ "{:,}".format(estimate.cluster_households) }} observed survey peers.
+                </p>
+              </article>
+            </div>
+
+            <div class="context-line">
+              Estimate confidence: <strong>{{ estimate.confidence }}</strong> · based on
+              {{ "{:,}".format(estimate.state_peer_count) }} observed bills in
+              {{ profile.state }}.
+            </div>
+            {% if estimate.burden_share is not none %}
+              <p class="burden-note">
+                Electricity accounts for about
+                <strong>{{ "%.1f"|format(estimate.burden_share) }}%</strong> of your monthly
+                expenditure{% if estimate.state_median_share is not none %};
+                the {{ profile.state }} survey median is
+                <strong>{{ "%.1f"|format(estimate.state_median_share) }}%</strong>{% endif %}.
+              </p>
+            {% endif %}
+            {% if estimate.profile_flags %}
+              <details class="confidence-notes">
+                <summary>Profile confidence notes</summary>
+                <ul>
+                  {% for issue in estimate.profile_flags %}<li>{{ issue }}</li>{% endfor %}
+                </ul>
+              </details>
+            {% endif %}
+
+            <section class="content-section">
+              <div class="section-heading">
+                <p class="eyebrow">Your household</p>
+                <h2>Estimated use by appliance</h2>
+              </div>
+              <div class="bar-list" aria-label="Estimated daily use by appliance">
+                {% for item in estimate.appliance_loads %}
+                  <div class="bar-row">
+                    <span class="bar-label">{{ item.label }}</span>
+                    <div class="bar-track">
+                      {% if item.value is not none %}
+                        <span class="bar-fill" style="width: {{ '%.1f'|format(item.width) }}%;"></span>
+                      {% endif %}
+                    </div>
+                    <span class="bar-value">
+                      {% if item.value is none %}Not measured{% else %}
+                        {{ "%.2f"|format(item.value) }} kWh/day
+                      {% endif %}
+                    </span>
+                  </div>
+                {% endfor %}
+              </div>
+              <p class="small-note">
+                Refrigerator use-hours are not in the survey, so refrigerator load is not
+                estimated. Other bars use the same nominal wattages as the daily-load estimate.
+              </p>
+            </section>
+
+            <section class="content-section">
+              <div class="section-heading">
+                <p class="eyebrow">Model sensitivity</p>
+                <h2>Possible usage changes</h2>
+              </div>
+              {% if estimate.recommendations %}
+                <div class="recommendation-grid">
+                  {% for item in estimate.recommendations %}
+                    <article class="recommendation-card">
+                      <p class="recommendation-appliance">{{ item.appliance }}</p>
+                      <p class="recommendation-action">
+                        Reduce {{ "%g"|format(item.from_hours) }}h →
+                        {{ "%g"|format(item.to_hours) }}h/day
+                      </p>
+                      <p class="card-note">
+                        Model estimate lower by
+                        ~₹{{ "{:,.0f}".format(item.modeled_monthly_difference) }}/month.
+                      </p>
+                    </article>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <p class="small-note">
+                  No entered usage change lowered the model estimate for this profile.
+                </p>
+              {% endif %}
+              <p class="small-note">
+                These are model sensitivities, not guaranteed savings.
+              </p>
+            </section>
+          {% endif %}
+
+          <section class="content-section" id="comparisons">
+            <div class="section-heading">
+              <p class="eyebrow">Survey sample</p>
+              <h2>Compare household bills</h2>
+              <p>Compare reported bills for households in a selected state and size group.</p>
+            </div>
+            <div class="comparison-controls">
+              <div class="field">
+                <label for="compare_state">State</label>
+                <select id="compare_state" name="compare_state">
+                  {% for state in states %}
+                    <option value="{{ state }}"
+                            {% if comparison_state == state %}selected{% endif %}>{{ state }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="field">
+                <label for="compare_size">Household size</label>
+                <select id="compare_size" name="compare_size">
+                  {% for size in ["Any", "1–3", "4–6", "7+"] %}
+                    <option value="{{ size }}"
+                            {% if comparison_size == size %}selected{% endif %}>{{ size }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <button class="button button-secondary" type="submit" name="action" value="compare"
+                      formaction="{{ url_for('dashboard.index') }}#comparisons">
+                Update comparison
+              </button>
+            </div>
+            {% if comparison_error %}
+              <div class="notice notice-error" role="alert">{{ comparison_error }}</div>
+            {% elif comparison and comparison.empty %}
+              <p class="notice">No households match this comparison group.</p>
+            {% elif comparison %}
+              <div class="comparison-stats">
+                <div><span>Households</span><strong>{{ "{:,}".format(comparison.households) }}</strong></div>
+                <div><span>Median monthly bill</span><strong>₹{{ "{:,.0f}".format(comparison.median) }}</strong></div>
+                <div><span>25th percentile</span><strong>₹{{ "{:,.0f}".format(comparison.q25) }}</strong></div>
+                <div><span>75th percentile</span><strong>₹{{ "{:,.0f}".format(comparison.q75) }}</strong></div>
+              </div>
+              <p class="small-note">
+                Unweighted survey-sample comparisons, not national estimates. A high bill
+                is a prompt to check billing period, tariff, and meter readings—not evidence
+                of waste or wrongdoing.
+              </p>
+              <div class="chart-grid">
+                <div class="chart-panel">
+                  <h3>Median bill by reported bill group</h3>
+                  {% for item in comparison.bill_groups %}
+                    <div class="bar-row">
+                      <span class="bar-label">{{ item.label }}</span>
+                      <div class="bar-track"><span class="bar-fill" style="width: {{ '%.1f'|format(item.width) }}%;"></span></div>
+                      <span class="bar-value">₹{{ "{:,.0f}".format(item.value) }}</span>
+                    </div>
+                  {% endfor %}
+                </div>
+                <div class="chart-panel">
+                  <h3>Median bill by grid availability</h3>
+                  {% if comparison.grid_bills %}
+                    {% for item in comparison.grid_bills %}
+                      <div class="bar-row">
+                        <span class="bar-label">{{ item.label }}</span>
+                        <div class="bar-track"><span class="bar-fill" style="width: {{ '%.1f'|format(item.width) }}%;"></span></div>
+                        <span class="bar-value">₹{{ "{:,.0f}".format(item.value) }}</span>
+                      </div>
+                    {% endfor %}
+                  {% else %}
+                    <p class="small-note">No usable grid-hour records in this group.</p>
+                  {% endif %}
+                </div>
+              </div>
+            {% endif %}
+          </section>
+
+          <section class="content-section" id="meter">
+            <div class="section-heading">
+              <p class="eyebrow">Your meter readings</p>
+              <h2>Estimate usage and energy charge</h2>
+              <p>This calculator only uses the readings you enter. It does not connect to a utility or smart meter.</p>
+            </div>
+            <div class="meter-grid">
+              <div class="field">
+                <label for="previous_date">Previous reading date</label>
+                <input id="previous_date" name="previous_date" type="date"
+                       value="{{ meter_form.previous_date }}">
+              </div>
+              <div class="field">
+                <label for="current_date">Current reading date</label>
+                <input id="current_date" name="current_date" type="date"
+                       value="{{ meter_form.current_date }}">
+              </div>
+              <div class="field">
+                <label for="previous_reading">Previous reading (kWh)</label>
+                <input id="previous_reading" name="previous_reading" type="number"
+                       min="0" step="0.01" value="{{ meter_form.previous_reading }}">
+              </div>
+              <div class="field">
+                <label for="current_reading">Current reading (kWh)</label>
+                <input id="current_reading" name="current_reading" type="number"
+                       min="0" step="0.01" value="{{ meter_form.current_reading }}">
+              </div>
+              <div class="field">
+                <label for="tariff">Flat energy rate (₹ per kWh)</label>
+                <input id="tariff" name="tariff" type="number" min="0" step="0.01"
+                       value="{{ meter_form.tariff }}">
+              </div>
+            </div>
+            <button class="button button-secondary" type="submit" name="action" value="meter"
+                    formaction="{{ url_for('dashboard.index') }}#meter">
+              Calculate usage and charge
+            </button>
+            {% if meter_error %}
+              <div class="notice notice-error" role="alert">{{ meter_error }}</div>
+            {% elif meter_result %}
+              <div class="comparison-stats meter-results">
+                <div><span>Usage over {{ meter_result.elapsed_days }} days</span><strong>{{ "%.2f"|format(meter_result.usage_kwh) }} kWh</strong></div>
+                <div><span>Estimated energy charge</span><strong>₹{{ "{:,.2f}".format(meter_result.energy_charge) }}</strong></div>
+                <div><span>Average daily use</span><strong>{{ "%.2f"|format(meter_result.average_daily_kwh) }} kWh</strong></div>
+                <div><span>Projected 30-day charge</span><strong>₹{{ "{:,.2f}".format(meter_result.projected_30_day_energy_charge) }}</strong></div>
+              </div>
+            {% endif %}
+            <p class="small-note">
+              Energy charge only; fixed charges, taxes, subsidies, and tariff slabs are excluded.
+              The 30-day figure assumes the entered average continues.
+            </p>
+          </section>
+
+          <details class="content-section methodology" id="analysis">
+            <summary>
+              <span class="eyebrow">Model and survey notes</span>
+              <span class="methodology-title">How estimates work</span>
+            </summary>
+            <div class="methodology-content">
+              <p>
+                Selected bill-model candidate: <strong>{{ analysis.selected_candidate }}</strong>.
+                Candidates were compared using held-out-state mean absolute error.
+              </p>
+              <h3>Monthly bill validation</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Validation split</th><th>R²</th><th>MAE</th><th>RMSE</th></tr></thead>
+                  <tbody>
+                    {% for label, scores in analysis.bill_validation %}
+                      <tr>
+                        <td>{{ label }}</td>
+                        <td>{{ "%.3f"|format(scores.R2) }}</td>
+                        <td>₹{{ "{:,.1f}".format(scores.MAE) }}</td>
+                        <td>₹{{ "{:,.1f}".format(scores.RMSE) }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              <h3>Billed electricity unit pilot</h3>
+              <p class="notice notice-muted">{{ analysis.consumption_warning }}</p>
+              <p>Consumption predictions remain disabled because coverage is incomplete and held-out-state performance is weak.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Validation split</th><th>R²</th><th>MAE</th><th>RMSE</th></tr></thead>
+                  <tbody>
+                    {% for label, scores in analysis.consumption_validation %}
+                      <tr>
+                        <td>{{ label }}</td>
+                        <td>{{ "%.3f"|format(scores.R2) }}</td>
+                        <td>{{ "{:,.2f}".format(scores.MAE) }}</td>
+                        <td>{{ "{:,.2f}".format(scores.RMSE) }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              <h3>Unit coverage by state</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>State</th><th>Coverage</th></tr></thead>
+                  <tbody>
+                    {% for item in analysis.coverage %}
+                      <tr><td>{{ item.state }}</td><td>{{ item.coverage }}</td></tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              <h3>Factors used in the estimate</h3>
+              <div class="bar-list">
+                {% for item in analysis.importance %}
+                  <div class="bar-row">
+                    <span class="bar-label">{{ item.feature }}</span>
+                    <div class="bar-track"><span class="bar-fill" style="width: {{ '%.1f'|format(item.width) }}%;"></span></div>
+                    <span class="bar-value">{{ "%.3f"|format(item.value) }}</span>
+                  </div>
+                {% endfor %}
+              </div>
+              <p class="small-note">
+                Feature importance is a held-out predictive association, not a causal explanation.
+                {{ analysis.survey_weight_note }}
+              </p>
+              <h3>Survey household groups</h3>
+              <p>
+                K-Means used {{ "{:,}".format(analysis.cluster_households) }} households and
+                appliance-use features; bill amounts were not clustering inputs.
+              </p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Household pattern</th><th>Survey households</th>
+                      <th>Median estimated load</th><th>Median observed bill</th></tr>
+                  </thead>
+                  <tbody>
+                    {% for cluster in analysis.clusters %}
+                      <tr>
+                        <td>{{ cluster.label.replace("estimated-use", "appliance-use") }}</td>
+                        <td>{{ "{:,}".format(cluster.households) }}</td>
+                        <td>{{ "%.2f"|format(cluster.median_estimated_daily_kwh) }} kWh/day</td>
+                        <td>
+                          {% if cluster.median_observed_bill is none %}Not available
+                          {% else %}₹{{ "{:,.0f}".format(cluster.median_observed_bill) }}{% endif %}
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              <p class="small-note">
+                Load estimates use nominal appliance wattages and reported hours; they are not
+                measured consumption or equipment specifications. Household comparisons are
+                unweighted sample descriptions, not national estimates.
+              </p>
+            </div>
+          </details>
+        </main>
+      </div>
+    </form>
+
+    <footer class="site-footer">
+      <span>CEEW Household Energy Intelligence</span>
+      <span>Survey data is indicative, not a current utility bill.</span>
+    </footer>
+  </body>
+</html>

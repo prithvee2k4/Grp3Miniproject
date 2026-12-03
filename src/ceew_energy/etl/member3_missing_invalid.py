@@ -6,7 +6,7 @@ cap outliers and fill missing values in the key columns.
 """
 import pandas as pd
 
-from etl import config, log
+from ceew_energy.etl import config, log
 
 IMPLEMENTED = True
 

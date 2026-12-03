@@ -4,12 +4,28 @@
 Generate summary reports and save the analysis-ready dataset.
 """
 
+import sqlite3
 import pandas as pd
 
-from etl import config, log
+from ceew_energy.etl import config, log
 
 
 IMPLEMENTED = True
+
+
+def weighted_mean(values, weights=None):
+    """Calculate a weighted mean, falling back safely to an unweighted mean."""
+    values = pd.to_numeric(values, errors="coerce")
+    if weights is None:
+        return round(float(values.mean()), 2) if values.notna().any() else None
+    weights = pd.to_numeric(weights, errors="coerce").fillna(0.0)
+    valid = values.notna() & weights.gt(0)
+    if not valid.any():
+        return None
+    return round(
+        float((values[valid] * weights[valid]).sum() / weights[valid].sum()),
+        2,
+    )
 
 
 def generate_reports(df):
@@ -18,6 +34,15 @@ def generate_reports(df):
     print("[Member 5] Generating reports...")
 
     reports = {}
+    weight_column = next(
+        (
+            column
+            for column in ("survey_weight", "sw_state", "sw_dist")
+            if column in df.columns
+        ),
+        None,
+    )
+    weights = df[weight_column].fillna(1.0) if weight_column else None
 
     # 1. Complete cleaned dataset
     reports["cleaned_data.csv"] = df.copy()
@@ -34,16 +59,30 @@ def generate_reports(df):
     )
 
     # 3. State-wise report
-    state_report = (
-        df.groupby("state", observed=True)
-        .agg(
-            households=("hhid", "count"),
-            avg_monthly_expenditure=("monthly_expenditure", "mean"),
-            avg_monthly_elec_bill=("avg_monthly_elec_bill", "mean"),
-            house_ownership_rate=("owns_house", "mean")
+    state_rows = []
+    for state, frame in df.groupby("state", observed=True):
+        frame_weights = weights.loc[frame.index] if weights is not None else None
+        state_rows.append(
+            {
+                "state": state,
+                "households": int(frame["hhid"].count()),
+                "effective_weighted_households": (
+                    round(float(frame_weights.sum()), 2)
+                    if frame_weights is not None
+                    else int(frame["hhid"].count())
+                ),
+                "avg_monthly_expenditure": weighted_mean(
+                    frame["monthly_expenditure"], frame_weights
+                ),
+                "avg_monthly_elec_bill": weighted_mean(
+                    frame["avg_monthly_elec_bill"], frame_weights
+                ),
+                "house_ownership_rate": weighted_mean(
+                    frame["owns_house"], frame_weights
+                ),
+            }
         )
-        .reset_index()
-    )
+    state_report = pd.DataFrame(state_rows)
 
     state_report["house_ownership_rate"] *= 100
 
@@ -55,17 +94,26 @@ def generate_reports(df):
     )
 
     # 4. Districts with the highest average electricity bills
-    district_report = (
-        df.groupby(["state", "district"], observed=True)
-        .agg(
-            households=("hhid", "count"),
-            avg_monthly_elec_bill=("avg_monthly_elec_bill", "mean")
+    district_rows = []
+    for (state, district), frame in df.groupby(
+        ["state", "district"], observed=True
+    ):
+        frame_weights = weights.loc[frame.index] if weights is not None else None
+        district_rows.append(
+            {
+                "state": state,
+                "district": district,
+                "households": int(frame["hhid"].count()),
+                "avg_monthly_elec_bill": weighted_mean(
+                    frame["avg_monthly_elec_bill"], frame_weights
+                ),
+            }
         )
-        .reset_index()
-        .sort_values(
-            "avg_monthly_elec_bill",
-            ascending=False
-        )
+    district_report = pd.DataFrame(district_rows)
+    district_report = district_report.sort_values(
+        "avg_monthly_elec_bill",
+        ascending=False,
+        na_position="last",
     )
 
     reports["top10_districts_by_elec_bill.csv"] = (
@@ -161,6 +209,10 @@ def save_reports(reports, df):
         report_df.to_csv(file_path, index=False)
         log.step(f"[Member 5] Saved report: {file_path}")
 
+    final_csv = config.OUTPUT_DIR / "analysis_ready_data.csv"
+    df.to_csv(final_csv, index=False)
+    log.step(f"[Member 5] Saved analysis-ready dataset: {final_csv}")
+
     # Save the analysis-ready dataset in compressed CSV format
     final_file = config.OUTPUT_DIR / "analysis_ready_data.csv.gz"
 
@@ -169,6 +221,10 @@ def save_reports(reports, df):
         index=False,
         compression="gzip"
     )
+
+    database_file = config.OUTPUT_DIR / "ceew_energy.db"
+    export_to_sqlite(df, reports, database_file)
+    log.step(f"[Member 5] Saved SQLite database: {database_file}")
 
     log.step(
         f"[Member 5] Saved analysis-ready dataset: {final_file}"
@@ -184,3 +240,12 @@ def save_reports(reports, df):
 
     print(f"[Member 5] Pipeline log saved: {log_file}")
     print("[Member 5] All reports and output files saved successfully.")
+
+
+def export_to_sqlite(df, reports, database_file):
+    """Export the clean household table and report tables to SQLite."""
+    with sqlite3.connect(database_file) as connection:
+        df.to_sql("households", connection, if_exists="replace", index=False)
+        for filename, report in reports.items():
+            table_name = filename.removesuffix(".csv")
+            report.to_sql(table_name, connection, if_exists="replace", index=False)

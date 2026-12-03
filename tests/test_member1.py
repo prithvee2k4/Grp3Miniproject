@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from etl import extract_step
+from ceew_energy.etl import extract_step
 
 if not extract_step.IMPLEMENTED:
     pytest.skip("Member 1 not merged yet", allow_module_level=True)

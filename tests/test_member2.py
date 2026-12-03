@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from etl import member2_structural_cleaning as m2
+from ceew_energy.etl import member2_structural_cleaning as m2
 
 if not m2.IMPLEMENTED:
     pytest.skip("Member 2 not merged yet", allow_module_level=True)

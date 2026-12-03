@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from etl import member4_features as m4
+from ceew_energy.etl import member4_features as m4
 
 if not m4.IMPLEMENTED:
     pytest.skip("Member 4 not merged yet", allow_module_level=True)

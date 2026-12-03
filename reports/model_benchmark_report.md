@@ -42,12 +42,39 @@ deviations are in `output/ml_preprocessed/model_benchmark_summary.csv`.
 
 ## Dashboard model and consumption-target decision
 
-The Streamlit dashboard's editable household form uses a smaller, documented
-set of profile inputs than the full benchmark. Its bill model has pooled
-five-fold R² 0.511 on shuffled folds (MAE ₹319.79) and R² 0.187 on
-state-held-out folds (MAE ₹445.22). These scores are specific to the
-dashboard's shorter input form and are not directly comparable to the
-full-feature benchmark above.
+The Streamlit dashboard uses an absolute-error HistGradientBoosting model and
+an editable profile with home ownership, bedrooms, appliance counts/status, and
+reported daily use hours. District is deliberately not a user input or model
+feature; it is retained only to form district-held-out validation folds. The
+dashboard compared the original feature set, reported appliance-hours with a
+nominal-load feature, and the same engineered features with a `log1p` target.
+The log-target candidate had the lowest state-held-out MAE and was selected.
+Candidate MAEs on held-out states were ₹447.13 for the original feature set,
+₹445.15 for the engineered raw-target model, and ₹444.82 for the engineered
+log-target model.
+
+On five-fold validation, the selected model achieved unweighted MAE ₹302.31 on
+shuffled folds (R² 0.491), ₹444.82 on held-out states (R² 0.136), and ₹328.54
+on held-out districts (R² 0.419). Survey-weighted MAEs were ₹294.52, ₹445.95,
+and ₹322.40 respectively, using mean-normalized `sw_state`. These results
+remain exploratory and are not an untouched external test.
+
+The nominal daily-load feature uses 75 W per ceiling fan, 50 W per table fan,
+200 W per cooler, 100 W per TV, and 750 W per water pump, multiplied by their
+survey-reported hours. It is a transparent model proxy, not measured household
+consumption or verified appliance specifications. Four K-Means profiles are
+also fit without bill amounts as clustering inputs. Profile medians are
+descriptive sample comparisons. One-at-a-time usage what-if outputs show model
+sensitivity only; they are not causal savings estimates or guarantees.
+
+The point prediction uses absolute-error loss, so it estimates a typical
+conditional bill (median-style), not the arithmetic mean across a state. The
+displayed 90% residual band is calibrated from cross-validated, state-held-out
+errors and is approximate, not a guarantee of individual coverage. The
+`sw_state` interpretation has not been confirmed against the official codebook;
+weighted results should not be presented as population-representative until
+that is verified. These cross-validation results were used during model
+selection and are not a fresh external test.
 
 The available billed-units field, `q610_b_billed_units`, is observed for only
 4,229 of 14,851 survey households (28.5%). Coverage varies sharply by state:

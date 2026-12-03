@@ -1,7 +1,9 @@
 """Shared settings for the CEEW IRES 2020 ETL pipeline."""
-from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+from ceew_energy.paths import PROJECT_ROOT
+
+
+BASE_DIR = PROJECT_ROOT
 RAW_DIR = BASE_DIR / "raw_data"
 REPORTS_DIR = BASE_DIR / "reports"
 OUTPUT_DIR = BASE_DIR / "output"

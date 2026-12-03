@@ -128,68 +128,240 @@
         "q302_grid_hrs_no",
         "q467_fridge_no",
         "q410_ceiling_fan_no",
+        "q412_fan_1_hrs",
+        "q412_fan_2_hrs",
+        "q412_fan_3_hrs",
         "q460_tv_no",
+        "q464_tv_most_hrs",
         "q405_c_led_bulb_no",
+        "owns_house",
+        "bedrooms",
+        "q416_table_fan_no",
+        "q418_table_fan_1_hrs",
+        "q422_air_coolers_no",
+        "q424_air_coolers_1_hrs",
+        "q481_water_pump_hrs",
         "state",
         "q301_grid_yn",
         "q312_grid_elec_meter_yn",
         "q466_fridge_yn",
+        "q409_ceiling_fan_yn",
+        "q459_tv_yn",
+        "q415_table_fan_yn",
+        "q421_air_coolers_yn",
+        "q472_wash_mach_yn",
+        "q477_water_pump_yn",
         "q427_ac_yn",
         "q501_png_use_yn",
         "q502_lpg_use_yn"
       ],
       "cross_validation": {
         "random_5fold": {
-          "MAE": 319.7939775258444,
-          "RMSE": 465.151204855756,
-          "R2": 0.5105232017008872
+          "MAE": 302.31377037961556,
+          "RMSE": 474.2579443490021,
+          "R2": 0.4911696129165861,
+          "survey_weighted": {
+            "MAE": 294.52153411300844,
+            "RMSE": 461.46637593148057,
+            "R2": 0.5040824269406234
+          }
         },
         "state_held_out_5fold": {
-          "MAE": 445.2161479588026,
-          "RMSE": 599.4624350677698,
-          "R2": 0.18704265883585125
+          "MAE": 444.8158873880526,
+          "RMSE": 617.8454517033288,
+          "R2": 0.13641812628163963,
+          "survey_weighted": {
+            "MAE": 445.95359267897067,
+            "RMSE": 617.0174774199523,
+            "R2": 0.11340698546900063
+          }
+        },
+        "district_held_out_5fold": {
+          "MAE": 328.541058287701,
+          "RMSE": 506.9015398031062,
+          "R2": 0.41871243692176374,
+          "survey_weighted": {
+            "MAE": 322.402228836497,
+            "RMSE": 496.3920999232067,
+            "R2": 0.4261754885705763
+          }
         }
       },
+      "model_candidate_comparison": {
+        "selected": "reported_usage_and_load_log1p",
+        "selection_metric": "state_held_out_5fold MAE",
+        "candidates": {
+          "existing_features_raw": {
+            "random_5fold": {
+              "MAE": 306.41692027827656,
+              "RMSE": 475.9341921610293,
+              "R2": 0.48756637062536745,
+              "survey_weighted": {
+                "MAE": 298.6741747978454,
+                "RMSE": 463.4579059151662,
+                "R2": 0.4997927715573037
+              }
+            },
+            "state_held_out_5fold": {
+              "MAE": 447.13354518711014,
+              "RMSE": 607.9106799651065,
+              "R2": 0.16396712239629452,
+              "survey_weighted": {
+                "MAE": 445.82513918179535,
+                "RMSE": 604.526022295255,
+                "R2": 0.14894157822117715
+              }
+            },
+            "district_held_out_5fold": {
+              "MAE": 327.5990103260069,
+              "RMSE": 500.02181398535,
+              "R2": 0.4343839653268361,
+              "survey_weighted": {
+                "MAE": 321.7357044465978,
+                "RMSE": 489.81411143452385,
+                "R2": 0.4412829055401851
+              }
+            }
+          },
+          "reported_usage_and_load_raw": {
+            "random_5fold": {
+              "MAE": 305.6102898708611,
+              "RMSE": 475.84505449202555,
+              "R2": 0.4877582999406398,
+              "survey_weighted": {
+                "MAE": 297.965501053083,
+                "RMSE": 463.7006084345712,
+                "R2": 0.4992687397492168
+              }
+            },
+            "state_held_out_5fold": {
+              "MAE": 445.15337376477413,
+              "RMSE": 607.5952995889737,
+              "R2": 0.16483435495960042,
+              "survey_weighted": {
+                "MAE": 443.78387126625944,
+                "RMSE": 604.3526248914361,
+                "R2": 0.1494297297690177
+              }
+            },
+            "district_held_out_5fold": {
+              "MAE": 330.78378995716776,
+              "RMSE": 504.72461093948743,
+              "R2": 0.42369448707592106,
+              "survey_weighted": {
+                "MAE": 324.57571908710815,
+                "RMSE": 494.3903333181607,
+                "R2": 0.43079420299941296
+              }
+            }
+          },
+          "reported_usage_and_load_log1p": {
+            "random_5fold": {
+              "MAE": 302.31377037961556,
+              "RMSE": 474.2579443490021,
+              "R2": 0.4911696129165861,
+              "survey_weighted": {
+                "MAE": 294.52153411300844,
+                "RMSE": 461.46637593148057,
+                "R2": 0.5040824269406234
+              }
+            },
+            "state_held_out_5fold": {
+              "MAE": 444.8158873880526,
+              "RMSE": 617.8454517033288,
+              "R2": 0.13641812628163963,
+              "survey_weighted": {
+                "MAE": 445.95359267897067,
+                "RMSE": 617.0174774199523,
+                "R2": 0.11340698546900063
+              }
+            },
+            "district_held_out_5fold": {
+              "MAE": 328.541058287701,
+              "RMSE": 506.9015398031062,
+              "R2": 0.41871243692176374,
+              "survey_weighted": {
+                "MAE": 322.402228836497,
+                "RMSE": 496.3920999232067,
+                "R2": 0.4261754885705763
+              }
+            }
+          }
+        }
+      },
+      "objective": "HistGradientBoostingRegressor with absolute-error loss; the point prediction targets a conditional median.",
       "global_permutation_importance": [
         {
           "feature": "monthly_expenditure",
-          "mean_r2_decrease": 0.19736123676160514
-        },
-        {
-          "feature": "q466_fridge_yn",
-          "mean_r2_decrease": 0.04628631319104914
+          "mean_r2_decrease": 0.15765095521413514
         },
         {
           "feature": "q427_ac_yn",
-          "mean_r2_decrease": 0.029729512837875817
+          "mean_r2_decrease": 0.02549394154266816
+        },
+        {
+          "feature": "q467_fridge_no",
+          "mean_r2_decrease": 0.021900142862941795
+        },
+        {
+          "feature": "q412_fan_3_hrs",
+          "mean_r2_decrease": 0.005927795595361156
+        },
+        {
+          "feature": "q424_air_coolers_1_hrs",
+          "mean_r2_decrease": 0.0056515864392799355
         },
         {
           "feature": "q410_ceiling_fan_no",
-          "mean_r2_decrease": 0.01261854756613622
+          "mean_r2_decrease": 0.004095355955785222
         },
         {
           "feature": "q460_tv_no",
-          "mean_r2_decrease": 0.0030714909890965
+          "mean_r2_decrease": 0.00267654994687098
         },
         {
-          "feature": "q501_png_use_yn",
-          "mean_r2_decrease": 0.0028107436713360467
+          "feature": "q472_wash_mach_yn",
+          "mean_r2_decrease": 0.002445293399768548
+        },
+        {
+          "feature": "respondent_age",
+          "mean_r2_decrease": 0.002230226710478537
+        },
+        {
+          "feature": "q412_fan_1_hrs",
+          "mean_r2_decrease": 0.002018525475865629
+        },
+        {
+          "feature": "q466_fridge_yn",
+          "mean_r2_decrease": 0.0016119786691775426
         },
         {
           "feature": "household_size",
-          "mean_r2_decrease": 0.0007988347784696998
+          "mean_r2_decrease": 0.0009791587175211522
         },
         {
-          "feature": "q312_grid_elec_meter_yn",
-          "mean_r2_decrease": 0.000774638399383698
+          "feature": "q501_png_use_yn",
+          "mean_r2_decrease": 0.0008532202561882807
+        },
+        {
+          "feature": "q418_table_fan_1_hrs",
+          "mean_r2_decrease": 0.0007886596330505555
+        },
+        {
+          "feature": "q412_fan_2_hrs",
+          "mean_r2_decrease": 0.0005515104070236365
         },
         {
           "feature": "q502_lpg_use_yn",
-          "mean_r2_decrease": 0.0002743423059999565
+          "mean_r2_decrease": 0.0002748662627431194
         },
         {
-          "feature": "q405_c_led_bulb_no",
-          "mean_r2_decrease": 0.00010951122971473541
+          "feature": "q481_water_pump_hrs",
+          "mean_r2_decrease": 7.062857841781214e-05
+        },
+        {
+          "feature": "q415_table_fan_yn",
+          "mean_r2_decrease": 1.0176288631609983e-06
         },
         {
           "feature": "state",
@@ -200,18 +372,59 @@
           "mean_r2_decrease": 0.0
         },
         {
-          "feature": "q467_fridge_no",
-          "mean_r2_decrease": -0.00012290145133035207
+          "feature": "q409_ceiling_fan_yn",
+          "mean_r2_decrease": 0.0
         },
         {
-          "feature": "respondent_age",
-          "mean_r2_decrease": -0.0033493892201973486
+          "feature": "q477_water_pump_yn",
+          "mean_r2_decrease": -2.5856745654955196e-07
+        },
+        {
+          "feature": "q459_tv_yn",
+          "mean_r2_decrease": -7.25434923386059e-05
+        },
+        {
+          "feature": "q421_air_coolers_yn",
+          "mean_r2_decrease": -9.884553067627256e-05
+        },
+        {
+          "feature": "q312_grid_elec_meter_yn",
+          "mean_r2_decrease": -0.0002191067117826239
+        },
+        {
+          "feature": "q464_tv_most_hrs",
+          "mean_r2_decrease": -0.0005999828493149506
+        },
+        {
+          "feature": "q416_table_fan_no",
+          "mean_r2_decrease": -0.0006088245495856552
+        },
+        {
+          "feature": "owns_house",
+          "mean_r2_decrease": -0.0009143580556312998
+        },
+        {
+          "feature": "bedrooms",
+          "mean_r2_decrease": -0.0012218345892481088
+        },
+        {
+          "feature": "q422_air_coolers_no",
+          "mean_r2_decrease": -0.0012881942528974268
+        },
+        {
+          "feature": "q405_c_led_bulb_no",
+          "mean_r2_decrease": -0.003250777527908877
         },
         {
           "feature": "q302_grid_hrs_no",
-          "mean_r2_decrease": -0.007765111558884456
+          "mean_r2_decrease": -0.012708104121428112
         }
       ],
+      "uncertainty": {
+        "random_90pct_radius": 717.0431344379103,
+        "state_90pct_radius": 982.8805227921174
+      },
+      "survey_weight_column": "sw_state",
       "artifact": "dashboard_bill_model.pkl"
     },
     "q610_b_billed_units": {
@@ -223,29 +436,115 @@
         "q302_grid_hrs_no",
         "q467_fridge_no",
         "q410_ceiling_fan_no",
+        "q412_fan_1_hrs",
+        "q412_fan_2_hrs",
+        "q412_fan_3_hrs",
         "q460_tv_no",
+        "q464_tv_most_hrs",
         "q405_c_led_bulb_no",
+        "owns_house",
+        "bedrooms",
+        "q416_table_fan_no",
+        "q418_table_fan_1_hrs",
+        "q422_air_coolers_no",
+        "q424_air_coolers_1_hrs",
+        "q481_water_pump_hrs",
         "state",
         "q301_grid_yn",
         "q312_grid_elec_meter_yn",
         "q466_fridge_yn",
+        "q409_ceiling_fan_yn",
+        "q459_tv_yn",
+        "q415_table_fan_yn",
+        "q421_air_coolers_yn",
+        "q472_wash_mach_yn",
+        "q477_water_pump_yn",
         "q427_ac_yn",
         "q501_png_use_yn",
         "q502_lpg_use_yn"
       ],
       "cross_validation": {
         "random_5fold": {
-          "MAE": 72.19306624071035,
-          "RMSE": 128.5870756894299,
-          "R2": 0.23614590890350773
+          "MAE": 66.28474714065946,
+          "RMSE": 129.1502712172577,
+          "R2": 0.2294400822807957
         },
         "state_held_out_5fold": {
-          "MAE": 89.07742056399547,
-          "RMSE": 146.59594183652385,
-          "R2": 0.0072048072890043
+          "MAE": 82.52124456748095,
+          "RMSE": 145.368347148634,
+          "R2": 0.02376252616874175
         }
       }
     }
   },
-  "validation": "Five-fold shuffled and state-held-out cross-validation; preprocessing is fitted within each fold. Dashboard models use only the documented profile fields."
+  "household_clusters": {
+    "algorithm": "KMeans (four clusters)",
+    "artifact": "dashboard_household_cluster.pkl",
+    "features": [
+      "q302_grid_hrs_no",
+      "q467_fridge_no",
+      "q410_ceiling_fan_no",
+      "q412_fan_1_hrs",
+      "q412_fan_2_hrs",
+      "q412_fan_3_hrs",
+      "q460_tv_no",
+      "q464_tv_most_hrs",
+      "q405_c_led_bulb_no",
+      "q416_table_fan_no",
+      "q418_table_fan_1_hrs",
+      "q422_air_coolers_no",
+      "q424_air_coolers_1_hrs",
+      "q481_water_pump_hrs",
+      "q301_grid_yn",
+      "q466_fridge_yn",
+      "q409_ceiling_fan_yn",
+      "q459_tv_yn",
+      "q415_table_fan_yn",
+      "q421_air_coolers_yn",
+      "q477_water_pump_yn",
+      "q427_ac_yn"
+    ],
+    "profiles": {
+      "0": {
+        "label": "Higher estimated-use profile",
+        "households": 1851,
+        "observed_bill_households": 1261,
+        "median_observed_bill": 433.33334,
+        "median_estimated_daily_kwh": 1.975
+      },
+      "1": {
+        "label": "Highest estimated-use profile",
+        "households": 1747,
+        "observed_bill_households": 1117,
+        "median_observed_bill": 870.0,
+        "median_estimated_daily_kwh": 3.525
+      },
+      "2": {
+        "label": "Moderate estimated-use profile",
+        "households": 7707,
+        "observed_bill_households": 5107,
+        "median_observed_bill": 533.33331,
+        "median_estimated_daily_kwh": 1.775
+      },
+      "3": {
+        "label": "Lower estimated-use profile",
+        "households": 3546,
+        "observed_bill_households": 1984,
+        "median_observed_bill": 306.66666,
+        "median_estimated_daily_kwh": 1.125
+      }
+    },
+    "nominal_power_watts": {
+      "q412_fan_1_hrs": 75,
+      "q412_fan_2_hrs": 75,
+      "q412_fan_3_hrs": 75,
+      "q418_table_fan_1_hrs": 50,
+      "q424_air_coolers_1_hrs": 200,
+      "q464_tv_most_hrs": 100,
+      "q481_water_pump_hrs": 750
+    },
+    "interpretation": "Exploratory survey profiles based on reported appliance ownership and usage. Names are ranked by estimated daily kWh using nominal wattage assumptions; they are not validated demographic segments."
+  },
+  "survey_weight_note": "The model uses mean-normalized sw_state when present and reports weighted and unweighted metrics. Confirm the official codebook's weight definition before making population-representative claims.",
+  "validation": "Five-fold shuffled, state-held-out, and district-held-out cross-validation; preprocessing is fitted within each fold. The absolute-error HistGradientBoosting candidate was selected after pilot comparison. These cross-validation results are model-selection evidence, not an untouched external test."
 }

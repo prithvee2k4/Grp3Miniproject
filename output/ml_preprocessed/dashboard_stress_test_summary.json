@@ -1,0 +1,66 @@
+{
+  "run_timestamp_local": "2026-11-18T22:32:39+05:30",
+  "test_size": 4000,
+  "usable_observed_rows": 9469,
+  "training_rows": 5469,
+  "random_state": 42,
+  "train_test_overlap": 0,
+  "holdout_states": 21,
+  "quality": {
+    "R2": 0.5151001714215209,
+    "MAE_INR": 323.84558907275505,
+    "RMSE_INR": 471.81524306473966,
+    "median_absolute_error_INR": 208.25226718101436,
+    "p90_absolute_error_INR": 752.6428712131498,
+    "mean_signed_error_INR": 0.4033385197073885,
+    "training_mean_baseline_MAE_INR": 510.8449529450366,
+    "MAE_reduction_vs_baseline_pct": 36.60589437053739,
+    "within_abs_error_pct": {
+      "250": 56.75,
+      "500": 79.175,
+      "1000": 94.825
+    },
+    "within_20pct_actual_pct": 25.1,
+    "finite_predictions": 4000,
+    "negative_predictions": 1,
+    "actual_bill_median_INR": 500.0,
+    "actual_bill_min_INR": 53.333332,
+    "actual_bill_max_INR": 3381.866643999992
+  },
+  "inference": {
+    "serving_artifact": "dashboard_bill_model.pkl",
+    "batch_size": 4000,
+    "batch_seconds_median_of_5": 0.03935179999098182,
+    "batch_seconds_p95_of_5": 0.040043420041911304,
+    "batch_profiles_per_second": 101647.1927819483,
+    "100_row_chunks_seconds_median_of_5": 0.5456642999779433,
+    "100_row_chunks_profiles_per_second": 7330.514384323268,
+    "one_at_a_time_seconds": 54.485380699974485,
+    "one_at_a_time_mean_latency_ms": 13.621345174993621,
+    "edge_case_count": 100,
+    "edge_case_finite_predictions": 100,
+    "edge_case": "all numeric profile features missing and state set to unseen category",
+    "input_data_memory_MiB": 1.2301998138427734,
+    "artifact_size_MiB": 0.4465961456298828,
+    "fit_seconds": 0.5821277999784797,
+    "holdout_predict_seconds": 0.040633599972352386
+  },
+  "existing_dashboard_cross_validation": {
+    "random_5fold": {
+      "MAE": 319.7939775258444,
+      "RMSE": 465.151204855756,
+      "R2": 0.5105232017008872
+    },
+    "state_held_out_5fold": {
+      "MAE": 445.2161479588026,
+      "RMSE": 599.4624350677698,
+      "R2": 0.18704265883585125
+    }
+  },
+  "environment": {
+    "python": "3.12.10",
+    "pandas": "3.1.1",
+    "numpy": "2.5.5",
+    "scikit_learn": "1.9.1"
+  }
+}

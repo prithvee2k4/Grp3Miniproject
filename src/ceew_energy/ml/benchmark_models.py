@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -19,8 +18,9 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
 from xgboost import XGBRegressor
 
+from ceew_energy.paths import PROJECT_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT_ROOT
 DATA_PATH = ROOT / "output" / "analysis_ready_data.csv"
 OUTPUT_DIR = ROOT / "output" / "ml_preprocessed"
 TARGET = "avg_monthly_elec_bill"

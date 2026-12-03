@@ -7,7 +7,7 @@ standardise text, convert dates and change data types.
 import numpy as np
 import pandas as pd
 
-from etl import config, log
+from ceew_energy.etl import config, log
 
 IMPLEMENTED = True
 

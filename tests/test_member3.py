@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from etl import member3_missing_invalid as m3
+from ceew_energy.etl import member3_missing_invalid as m3
 
 if not m3.IMPLEMENTED:
     pytest.skip("Member 3 not merged yet", allow_module_level=True)

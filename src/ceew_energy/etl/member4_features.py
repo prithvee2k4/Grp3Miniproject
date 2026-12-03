@@ -6,7 +6,7 @@ Transformations 11-14: calculated columns, categories, ranking and sorting.
 import numpy as np
 import pandas as pd
 
-from etl import log
+from ceew_energy.etl import log
 
 IMPLEMENTED = True
 

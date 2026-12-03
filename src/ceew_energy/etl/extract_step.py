@@ -3,7 +3,7 @@
 
 import pandas as pd
 
-from etl import config, log
+from ceew_energy.etl import config, log
 
 
 IMPLEMENTED = True

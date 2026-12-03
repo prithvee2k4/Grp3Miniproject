@@ -1,7 +1,10 @@
 import numpy as np
 import pandas as pd
 
-from ml.benchmark_models import add_engineered_features, select_fold_features
+from ceew_energy.ml.benchmark_models import (
+    add_engineered_features,
+    select_fold_features,
+)
 
 
 def test_engineered_features_preserve_applicability_and_missing_status():
